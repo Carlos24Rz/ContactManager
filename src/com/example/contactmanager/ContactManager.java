@@ -3,6 +3,7 @@ package com.example.contactmanager;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import java.io.IOException;
@@ -27,6 +28,24 @@ public class ContactManager {
 
   public int getNumberContacts() {
     return contacts.size();
+  }
+
+  public Optional<Contact> findByPhoneNumber(String phoneNumber) {
+    String trimmedPhoneNumber = phoneNumber.trim();
+    PhoneValidationStatus validationStatus = PhoneValidationStatus.validatePhone(trimmedPhoneNumber);
+
+    if (validationStatus != PhoneValidationStatus.OK)
+    {
+      throw new IllegalArgumentException(validationStatus.getMessage());
+    }
+
+    for (Contact contact : contacts) {
+      if (contact.getPhoneNumber().equals(trimmedPhoneNumber)) {
+        return Optional.of(new Contact(contact));
+      }
+    }
+
+    return Optional.empty();
   }
 
   public void addContact(String name, String phoneNumber) {

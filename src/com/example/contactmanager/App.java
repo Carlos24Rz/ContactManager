@@ -3,6 +3,7 @@ package com.example.contactmanager;
 import java.nio.file.Paths;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.Scanner;
 import java.nio.file.Path;
 import java.io.IOException;
@@ -17,8 +18,9 @@ public class App {
     System.out.println("2 - Load from file");
     System.out.println("3 - List all contacts");
     System.out.println("4 - Add a contact");
-    System.out.println("5 - Save to file");
-    System.out.println("6 - Exit");
+    System.out.println("5 - Search a contact");
+    System.out.println("6 - Save to file");
+    System.out.println("7 - Exit");
   }
 
   private static ContactManager loadFromFile(Scanner inputScanner) {
@@ -55,6 +57,24 @@ public class App {
     } catch (IllegalArgumentException e) {
       System.err.println(e.getMessage());
     }
+  }
+
+  private static void searchContact(ContactManager manager, Scanner inputScanner) {
+    System.out.print("Enter the phone number to look for: ");
+
+    String phoneNumber = inputScanner.nextLine();
+
+    try {
+      Optional<Contact> foundContact = manager.findByPhoneNumber(phoneNumber);
+
+      String contactStr = foundContact
+      .map(contact -> "Found: " + contact.getName() + " - " + contact.getPhoneNumber())
+      .orElse("Not Found");
+
+      System.out.println(contactStr);
+    } catch (IllegalArgumentException e) {
+      System.err.println("Error: " + e.getMessage());
+    }    
   }
 
   private static void saveToFile(ContactManager manager, Scanner inputScanner) {
@@ -128,9 +148,12 @@ public class App {
               addContact(currentManager, inputScanner);
               break;
             case 5:
-              saveToFile(currentManager, inputScanner);
+              searchContact(currentManager, inputScanner);
               break;
             case 6:
+              saveToFile(currentManager, inputScanner);
+              break;
+            case 7:
               continueRun = false;
               System.out.println("Bye!");
               break;
